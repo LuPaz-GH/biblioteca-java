@@ -31,11 +31,13 @@ public class Main {
                     break;
                 case 2:
                     String autor = pedirTexto(scanner, "Ingrese el autor (o parte del nombre): ");
-                    mostrarResultados(biblioteca.buscarPorAutor(autor));
+                    ArrayList<Libro> porAutor = biblioteca.buscarPorAutor(autor);
+                    procesarResultadosBusqueda(scanner, porAutor, "Autor: " + autor, autor);
                     break;
                 case 3:
                     String genero = pedirTexto(scanner, "Ingrese el genero: ");
-                    mostrarResultados(biblioteca.buscarPorGenero(genero));
+                    ArrayList<Libro> porGenero = biblioteca.buscarPorGenero(genero);
+                    procesarResultadosBusqueda(scanner, porGenero, "Genero: " + genero, genero);
                     break;
                 case 4:
                     System.out.println("Hasta luego!");
@@ -71,11 +73,47 @@ public class Main {
         return texto;
     }
 
-    private static void mostrarResultados(ArrayList<Libro> resultados) {
+    private static void procesarResultadosBusqueda(Scanner scanner, ArrayList<Libro> resultados, String criterio, String termino) {
         if (resultados.isEmpty()) {
             System.out.println("No se encontraron libros con ese criterio.");
-        } else {
-            Biblioteca.mostrarLibros(resultados);
+            return;
         }
+
+        Biblioteca.mostrarLibros(resultados);
+
+        System.out.println();
+        System.out.print("¿Desea guardar estos resultados en un archivo .txt? (s/n): ");
+        String respuesta = scanner.nextLine().trim().toLowerCase();
+
+        if (respuesta.equals("s") || respuesta.equals("si") || respuesta.equals("sí")) {
+            String nombreSugerido = generarNombreArchivo(termino);
+            System.out.print("Nombre del archivo [" + nombreSugerido + "]: ");
+            String nombreIngresado = scanner.nextLine().trim();
+            String archivoElegido = nombreIngresado.isEmpty() ? nombreSugerido : nombreIngresado;
+
+            boolean guardado = Biblioteca.guardarResultadosEnArchivo(resultados, criterio, archivoElegido);
+            if (guardado) {
+                String archivoFinal = archivoElegido.toLowerCase().endsWith(".txt")
+                        ? archivoElegido
+                        : archivoElegido + ".txt";
+                Biblioteca.mostrarArchivoGuardado(archivoFinal);
+            }
+        }
+    }
+
+    private static String generarNombreArchivo(String termino) {
+        String limpio = termino.toLowerCase()
+                .replaceAll("[áàäâ]", "a")
+                .replaceAll("[éèëê]", "e")
+                .replaceAll("[íìïî]", "i")
+                .replaceAll("[óòöô]", "o")
+                .replaceAll("[úùüû]", "u")
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+
+        if (limpio.isEmpty()) {
+            limpio = "busqueda";
+        }
+        return "resultados_" + limpio + ".txt";
     }
 }

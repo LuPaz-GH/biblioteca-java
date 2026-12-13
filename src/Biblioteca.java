@@ -3,6 +3,8 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 /**
  * Guarda la coleccion de libros y ofrece las operaciones sobre ella:
@@ -126,4 +128,31 @@ public class Biblioteca {
         }
         System.out.println("Total: " + lista.size() + " libro(s).");
     }
+    /** Muestra una lista de libros en forma de tabla, o un aviso si esta vacia. */
+    public static void mostrarLibros(ArrayList<Libro> lista) {
+        if (lista.isEmpty()) {
+            System.out.println("No hay libros para mostrar.");
+            return;
+        }
+        System.out.println(String.format("%-48s | %-26s | %-16s | %s", "TITULO", "AUTOR", "GENERO", "AÑO"));
+        System.out.println("-".repeat(102));
+        for (Libro libro : lista) {
+            System.out.println(libro);
+        }
+        System.out.println("Total: " + lista.size() + " libro(s).");
+    }
+
+    /** Guarda el resultado de una busqueda en un archivo de texto (.txt). */
+    public static boolean guardarResultadosEnArchivo(ArrayList<Libro> resultados, String criterio, String rutaArchivo) {
+        ...
+    }
+
+    /** Lee y muestra por consola el contenido de un archivo de texto generado. */
+    public static void mostrarArchivoGuardado(String rutaArchivo) {
+        ...
+    }
+} // <-- esta es la llave final de la clase Biblioteca
+```[cite: 1]
+
+
 }
