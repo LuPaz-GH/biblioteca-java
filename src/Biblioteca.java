@@ -1,4 +1,5 @@
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,20 +22,66 @@ public class Biblioteca {
      */
     public void cargarDesdeArchivo(String rutaArchivo) {
         try (BufferedReader lector = new BufferedReader(new FileReader(rutaArchivo))) {
+
             String linea;
+
+            boolean errorColumnas = false;
+            boolean errorCampos = false;
+            boolean errorAño = false;
+
             while ((linea = lector.readLine()) != null) {
+
                 if (linea.trim().isEmpty()) {
-                    continue; // salteamos lineas vacias
+                    continue;
                 }
-                String[] datos = linea.split(",");
-                String titulo = datos[0].trim();
-                String autor = datos[1].trim();
-                String genero = datos[2].trim();
-                int año = Integer.parseInt(datos[3].trim());
-                libros.add(new Libro(titulo, autor, genero, año));
+
+                try {
+                    String[] datos = linea.split(",");
+
+                    if (datos.length != 4) {
+                        errorColumnas = true;
+                        continue;
+                    }
+
+                    String titulo = datos[0].trim();
+                    String autor = datos[1].trim();
+                    String genero = datos[2].trim();
+                    int año = Integer.parseInt(datos[3].trim());
+
+                    if (titulo.isEmpty() || autor.isEmpty() || genero.isEmpty()) {
+                        errorCampos = true;
+                        continue;
+                    }
+
+                    libros.add(new Libro(titulo, autor, genero, año));
+
+                } catch (NumberFormatException e) {
+                    errorAño = true;
+                }
             }
+
+            if (errorColumnas || errorCampos || errorAño) {
+                System.out.println("===== AVISOS DE CARGA =====");
+
+                if (errorColumnas) {
+                    System.out.println("Se ignoraron líneas por cantidad incorrecta de datos.");
+                }
+
+                if (errorCampos) {
+                    System.out.println("Se ignoraron líneas por contener campos vacíos.");
+                }
+
+                if (errorAño) {
+                    System.out.println("Se ignoraron líneas por tener un año no válido.");
+                }
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println("No se encontró el archivo '" + rutaArchivo + "'.");
+            System.out.println("La biblioteca iniciará sin registros.");
+
         } catch (IOException e) {
-            System.out.println("No se pudo leer el archivo: " + e.getMessage());
+            System.out.println("Error al leer el archivo: " + e.getMessage());
         }
     }
 
