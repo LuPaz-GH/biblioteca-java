@@ -1,14 +1,14 @@
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 
 /**
  * Guarda la coleccion de libros y ofrece las operaciones sobre ella:
- * cargar desde archivo, listar y buscar.
+ * cargar desde archivo, listar, buscar y exportar resultados.
  */
 public class Biblioteca {
 
@@ -128,31 +128,57 @@ public class Biblioteca {
         }
         System.out.println("Total: " + lista.size() + " libro(s).");
     }
-    /** Muestra una lista de libros en forma de tabla, o un aviso si esta vacia. */
-    public static void mostrarLibros(ArrayList<Libro> lista) {
-        if (lista.isEmpty()) {
-            System.out.println("No hay libros para mostrar.");
-            return;
-        }
-        System.out.println(String.format("%-48s | %-26s | %-16s | %s", "TITULO", "AUTOR", "GENERO", "AÑO"));
-        System.out.println("-".repeat(102));
-        for (Libro libro : lista) {
-            System.out.println(libro);
-        }
-        System.out.println("Total: " + lista.size() + " libro(s).");
-    }
 
     /** Guarda el resultado de una busqueda en un archivo de texto (.txt). */
     public static boolean guardarResultadosEnArchivo(ArrayList<Libro> resultados, String criterio, String rutaArchivo) {
-        ...
+        if (resultados == null || resultados.isEmpty()) {
+            System.out.println("No hay resultados para guardar.");
+            return false;
+        }
+
+        String archivoFinal = rutaArchivo.trim().toLowerCase().endsWith(".txt")
+                ? rutaArchivo.trim()
+                : rutaArchivo.trim() + ".txt";
+
+        try (BufferedWriter escritor = new BufferedWriter(new FileWriter(archivoFinal))) {
+            escritor.write("===== RESULTADOS DE BUSQUEDA =====");
+            escritor.newLine();
+            escritor.write("Criterio: " + criterio);
+            escritor.newLine();
+            escritor.write(String.format("%-48s | %-26s | %-16s | %s", "TITULO", "AUTOR", "GENERO", "AÑO"));
+            escritor.newLine();
+            escritor.write("-".repeat(102));
+            escritor.newLine();
+
+            for (Libro libro : resultados) {
+                escritor.write(libro.toString());
+                escritor.newLine();
+            }
+
+            escritor.write("Total: " + resultados.size() + " libro(s).");
+            escritor.newLine();
+
+            System.out.println("Resultados guardados correctamente en '" + archivoFinal + "'.");
+            return true;
+        } catch (IOException e) {
+            System.out.println("Error al guardar el archivo '" + archivoFinal + "': " + e.getMessage());
+            return false;
+        }
     }
 
     /** Lee y muestra por consola el contenido de un archivo de texto generado. */
     public static void mostrarArchivoGuardado(String rutaArchivo) {
-        ...
+        System.out.println();
+        System.out.println("===== CONTENIDO DE " + rutaArchivo + " =====");
+        try (BufferedReader lector = new BufferedReader(new FileReader(rutaArchivo))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                System.out.println(linea);
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No se encontró el archivo '" + rutaArchivo + "'.");
+        } catch (IOException e) {
+            System.out.println("Error al leer el archivo '" + rutaArchivo + "': " + e.getMessage());
+        }
     }
-} // <-- esta es la llave final de la clase Biblioteca
-```[cite: 1]
-
-
 }
